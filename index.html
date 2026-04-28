@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>小樽歴史グラフ V4</title>
+    <style>
+        body { margin: 0; background-color: #050505; overflow: hidden; font-family: sans-serif; }
+        #info { position: absolute; top: 10px; left: 10px; color: #aaa; z-index: 10; pointer-events: none; }
+    </style>
+    <script src="https://unpkg.com/3d-force-graph"></script>
+</head>
+<body>
+    <div id="info">小樽歴史グラフ V4<br>マウスで操作してください</div>
+    <div id="3d-graph"></div>
+
+    <script>
+        // ページが完全に読み込まれてから実行
+        window.onload = function() {
+            const gData = {
+                "nodes": [
+                    {"id": "金肥", "group": "鰊"}, {"id": "オタルナイ場所", "group": "近代"}, {"id": "オショロ場所", "group": "近代"},
+                    {"id": "タカシマ場所", "group": "近代"}, {"id": "恵比須屋岡田家", "group": "近代"}, {"id": "住吉屋西川家", "group": "近代"},
+                    {"id": "運上屋（家）", "group": "近代"}, {"id": "鰊", "group": "鰊"}, {"id": "山田兵蔵", "group": "近代"},
+                    {"id": "石炭", "group": "石炭"}, {"id": "幌内鉄道", "group": "石炭"}, {"id": "幌内炭鉱", "group": "石炭"},
+                    {"id": "黒田清隆", "group": "近代"}, {"id": "お雇い外国人", "group": "近代"}, {"id": "ホーレス・ケプロン", "group": "近代"},
+                    {"id": "ベンジャミン.S.ライマン", "group": "近代"}, {"id": "ジョセフ.U.クロフォード", "group": "近代"},
+                    {"id": "北前船", "group": "北前船"}, {"id": "板谷宮吉", "group": "商人"}, {"id": "藤山要吉", "group": "商人"},
+                    {"id": "木村円吉", "group": "商人"}, {"id": "群来", "group": "鰊"}, {"id": "江差追分", "group": "鰊"},
+                    {"id": "追鰊", "group": "鰊"}, {"id": "村並", "group": "近代"}, {"id": "番屋", "group": "鰊"},
+                    {"id": "青山家", "group": "鰊"}, {"id": "白鳥家", "group": "鰊"}, {"id": "茨木家", "group": "鰊"},
+                    {"id": "鰊御殿", "group": "歴史的建造物"}, {"id": "田中家", "group": "鰊"}, {"id": "猪俣家", "group": "鰊"},
+                    {"id": "銀鱗荘", "group": "歴史的建造物"}, {"id": "粒鰊", "group": "鰊"}, {"id": "石", "group": "鰊"},
+                    {"id": "沖揚げ", "group": "鰊"}, {"id": "ハオイ", "group": "鰊"}, {"id": "シタゴ", "group": "鰊"},
+                    {"id": "漁夫", "group": "鰊"}, {"id": "網おこしの唄/木遣り音頭", "group": "鰊"},
+                    {"id": "沖揚げ音頭（ソーラン節）", "group": "鰊"}, {"id": "子はたき音頭", "group": "鰊"},
+                    {"id": "買い積み", "group": "北前船"}, {"id": "西出孫左衛門", "group": "北前船"},
+                    {"id": "小樽倉庫", "group": "歴史的建造物"}, {"id": "西谷庄八", "group": "北前船"},
+                    {"id": "広海二三郎", "group": "北前船"}, {"id": "旧広海倉庫", "group": "歴史的建造物"}
+                ],
+                "links": [
+                    {"source": "オタルナイ場所", "target": "恵比須屋岡田家", "value": 9},
+                    {"source": "オショロ場所", "target": "住吉屋西川家", "value": 9},
+                    {"source": "タカシマ場所", "target": "住吉屋西川家", "value": 9},
+                    {"source": "金肥", "target": "北前船", "value": 10},
+                    {"source": "黒田清隆", "target": "お雇い外国人", "value": 9},
+                    {"source": "お雇い外国人", "target": "ホーレス・ケプロン", "value": 10},
+                    {"source": "お雇い外国人", "target": "ベンジャミン.S.ライマン", "value": 10},
+                    {"source": "お雇い外国人", "target": "ジョセフ.U.クロフォード", "value": 10},
+                    {"source": "幌内鉄道", "target": "幌内炭鉱", "value": 8},
+                    {"source": "幌内鉄道", "target": "ジョセフ.U.クロフォード", "value": 7},
+                    {"source": "幌内炭鉱", "target": "ベンジャミン.S.ライマン", "value": 7},
+                    {"source": "北前船", "target": "鰊", "value": 10},
+                    {"source": "追鰊", "target": "江差追分", "value": 6},
+                    {"source": "村並", "target": "山田兵蔵", "value": 8},
+                    {"source": "番屋", "target": "運上屋（家）", "value": 3},
+                    {"source": "番屋", "target": "金肥", "value": 7},
+                    {"source": "青山家", "target": "番屋", "value": 8},
+                    {"source": "白鳥家", "target": "番屋", "value": 8},
+                    {"source": "茨木家", "target": "番屋", "value": 8},
+                    {"source": "田中家", "target": "鰊御殿", "value": 10},
+                    {"source": "鰊御殿", "target": "鰊", "value": 9},
+                    {"source": "猪俣家", "target": "鰊", "value": 7},
+                    {"source": "猪俣家", "target": "銀鱗荘", "value": 10},
+                    {"source": "住吉屋西川家", "target": "鰊", "value": 7},
+                    {"source": "沖揚げ", "target": "ハオイ", "value": 10},
+                    {"source": "沖揚げ", "target": "シタゴ", "value": 10},
+                    {"source": "漁夫", "target": "沖揚げ", "value": 6},
+                    {"source": "漁夫", "target": "追鰊", "value": 7},
+                    {"source": "漁夫", "target": "番屋", "value": 9},
+                    {"source": "沖揚げ", "target": "網おこしの唄/木遣り音頭", "value": 8},
+                    {"source": "沖揚げ", "target": "沖揚げ音頭（ソーラン節）", "value": 9},
+                    {"source": "沖揚げ", "target": "子はたき音頭", "value": 8},
+                    {"source": "西出孫左衛門", "target": "小樽倉庫", "value": 8},
+                    {"source": "小樽倉庫", "target": "鰊", "value": 4},
+                    {"source": "小樽倉庫", "target": "北前船", "value": 9},
+                    {"source": "西谷庄八", "target": "小樽倉庫", "value": 6},
+                    {"source": "旧広海倉庫", "target": "広海二三郎", "value": 8},
+                    {"source": "旧広海倉庫", "target": "北前船", "value": 8},
+                    {"source": "黒田清隆", "target": "ホーレス・ケプロン", "value": 7},
+                    {"source": "黒田清隆", "target": "ベンジャミン.S.ライマン", "value": 7},
+                    {"source": "黒田清隆", "target": "ジョセフ.U.クロフォード", "value": 7}
+                ]
+            };
+
+            const Graph = ForceGraph3D()
+                (document.getElementById('3d-graph'))
+                .graphData(gData)
+                .backgroundColor('#050505')
+                .nodeAutoColorBy('group')
+                .nodeLabel('id') // ホバーした時に名前が出る
+                .linkWidth(link => link.value / 3)
+                .linkDirectionalParticles(2);
+
+            // これで描画エリアのサイズを強制決定
+            Graph.width(window.innerWidth);
+            Graph.height(window.innerHeight);
+        };
+    </script>
+</body>
+</html>
